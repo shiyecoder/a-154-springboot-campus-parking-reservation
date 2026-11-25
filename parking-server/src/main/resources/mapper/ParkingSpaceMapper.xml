@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.parking.mapper.ParkingSpaceMapper">
+
+    <!-- 车位结果映射 -->
+    <resultMap id="BaseResultMap" type="com.parking.entity.ParkingSpace">
+        <id column="id" property="id"/>
+        <result column="lot_id" property="lotId"/>
+        <result column="space_code" property="spaceCode"/>
+        <result column="space_type" property="spaceType"/>
+        <result column="status" property="status"/>
+        <result column="floor" property="floor"/>
+        <result column="area" property="area"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="lot_name" property="lotName"/>
+    </resultMap>
+
+    <!-- 分页查询车位列表（关联停车场名称） -->
+    <select id="findList" resultMap="BaseResultMap">
+        SELECT ps.*, pl.name AS lot_name
+        FROM parking_space ps
+        LEFT JOIN parking_lot pl ON ps.lot_id = pl.id
+        <where>
+            <if test="lotId != null">
+                AND ps.lot_id = #{lotId}
+            </if>
+            <if test="spaceCode != null and spaceCode != ''">
+                AND ps.space_code LIKE CONCAT('%', #{spaceCode}, '%')
+            </if>
+            <if test="spaceType != null and spaceType != ''">
+                AND ps.space_type = #{spaceType}
+            </if>
+            <if test="status != null">
+                AND ps.status = #{status}
+            </if>
+        </where>
+        ORDER BY ps.create_time DESC
+    </select>
+
+    <!-- 查询某停车场的空闲车位 -->
+    <select id="findAvailable" resultMap="BaseResultMap">
+        SELECT ps.*, pl.name AS lot_name
+        FROM parking_space ps
+        LEFT JOIN parking_lot pl ON ps.lot_id = pl.id
+        WHERE ps.lot_id = #{lotId} AND ps.status = 0
+        ORDER BY ps.space_code ASC
+    </select>
+
+    <!-- 根据ID查询车位 -->
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT ps.*, pl.name AS lot_name
+        FROM parking_space ps
+        LEFT JOIN parking_lot pl ON ps.lot_id = pl.id
+        WHERE ps.id = #{id}
+    </select>
+
+    <!-- 新增车位 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO parking_space (lot_id, space_code, space_type, status, floor, area, create_time, update_time)
+        VALUES (#{lotId}, #{spaceCode}, #{spaceType}, #{status}, #{floor}, #{area}, NOW(), NOW())
+    </insert>
+
+    <!-- 更新车位 -->
+    <update id="update">
+        UPDATE parking_space
+        <set>
+            <if test="lotId != null">lot_id = #{lotId},</if>
+            <if test="spaceCode != null">space_code = #{spaceCode},</if>
+            <if test="spaceType != null">space_type = #{spaceType},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="floor != null">floor = #{floor},</if>
+            <if test="area != null">area = #{area},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除车位 -->
+    <delete id="deleteById">
+        DELETE FROM parking_space WHERE id = #{id}
+    </delete>
+
+    <!-- 批量删除车位 -->
+    <delete id="deleteBatch">
+        DELETE FROM parking_space WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!-- 更新车位状态 -->
+    <update id="updateStatus">
+        UPDATE parking_space SET status = #{status}, update_time = NOW() WHERE id = #{id}
+    </update>
+
+    <!-- 查询车位总数 -->
+    <select id="countTotal" resultType="int">
+        SELECT COUNT(*) FROM parking_space
+    </select>
+
+    <!-- 按车位类型统计数量 -->
+    <select id="countBySpaceType" resultType="java.util.Map">
+        SELECT space_type AS type, COUNT(*) AS count FROM parking_space GROUP BY space_type
+    </select>
+
+    <!-- 查询某停车场已占用车位数 -->
+    <select id="countUsedByLotId" resultType="int">
+        SELECT COUNT(*) FROM parking_space WHERE lot_id = #{lotId} AND status IN (1, 2)
+    </select>
+
+    <!-- 查询某停车场总车位数（排除维护中的） -->
+    <select id="countTotalByLotId" resultType="int">
+        SELECT COUNT(*) FROM parking_space WHERE lot_id = #{lotId}
+    </select>
+</mapper>

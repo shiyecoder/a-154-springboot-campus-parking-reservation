@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.parking.mapper.ReservationMapper">
+
+    <!-- 预约结果映射 -->
+    <resultMap id="BaseResultMap" type="com.parking.entity.Reservation">
+        <id column="id" property="id"/>
+        <result column="reservation_code" property="reservationCode"/>
+        <result column="user_id" property="userId"/>
+        <result column="space_id" property="spaceId"/>
+        <result column="lot_id" property="lotId"/>
+        <result column="plate_number" property="plateNumber"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="check_in_time" property="checkInTime"/>
+        <result column="check_out_time" property="checkOutTime"/>
+        <result column="status" property="status"/>
+        <result column="fee" property="fee"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="username" property="username"/>
+        <result column="real_name" property="realName"/>
+        <result column="identity_type" property="identityType"/>
+        <result column="space_code" property="spaceCode"/>
+        <result column="lot_name" property="lotName"/>
+    </resultMap>
+
+    <!-- 分页查询预约列表（关联用户、车位、停车场信息） -->
+    <select id="findList" resultMap="BaseResultMap">
+        SELECT r.*, u.username, u.real_name, u.identity_type, ps.space_code, pl.name AS lot_name
+        FROM reservation r
+        LEFT JOIN sys_user u ON r.user_id = u.id
+        LEFT JOIN parking_space ps ON r.space_id = ps.id
+        LEFT JOIN parking_lot pl ON r.lot_id = pl.id
+        <where>
+            <if test="userId != null">
+                AND r.user_id = #{userId}
+            </if>
+            <if test="status != null">
+                AND r.status = #{status}
+            </if>
+            <if test="plateNumber != null and plateNumber != ''">
+                AND r.plate_number LIKE CONCAT('%', #{plateNumber}, '%')
+            </if>
+        </where>
+        ORDER BY r.create_time DESC
+    </select>
+
+    <!-- 根据ID查询预约详情 -->
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT r.*, u.username, u.real_name, u.identity_type, ps.space_code, pl.name AS lot_name
+        FROM reservation r
+        LEFT JOIN sys_user u ON r.user_id = u.id
+        LEFT JOIN parking_space ps ON r.space_id = ps.id
+        LEFT JOIN parking_lot pl ON r.lot_id = pl.id
+        WHERE r.id = #{id}
+    </select>
+
+    <!-- 新增预约 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO reservation (reservation_code, user_id, space_id, lot_id, plate_number, start_time, end_time, status, remark, create_time, update_time)
+        VALUES (#{reservationCode}, #{userId}, #{spaceId}, #{lotId}, #{plateNumber}, #{startTime}, #{endTime}, #{status}, #{remark}, NOW(), NOW())
+    </insert>
+
+    <!-- 更新预约 -->
+    <update id="update">
+        UPDATE reservation
+        <set>
+            <if test="status != null">status = #{status},</if>
+            <if test="checkInTime != null">check_in_time = #{checkInTime},</if>
+            <if test="checkOutTime != null">check_out_time = #{checkOutTime},</if>
+            <if test="fee != null">fee = #{fee},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 更新预约状态 -->
+    <update id="updateStatus">
+        UPDATE reservation SET status = #{status}, update_time = NOW() WHERE id = #{id}
+    </update>
+
+    <!-- 查询今日预约数量 -->
+    <select id="countToday" resultType="int">
+        SELECT COUNT(*) FROM reservation WHERE DATE(create_time) = CURDATE()
+    </select>
+
+    <!-- 查询最近7天每日预约数量 -->
+    <select id="countWeeklyTrend" resultType="java.util.Map">
+        SELECT DATE(create_time) AS date, COUNT(*) AS count
+        FROM reservation
+        WHERE create_time >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
+        GROUP BY DATE(create_time)
+        ORDER BY date ASC
+    </select>
+
+    <!-- 按预约状态统计数量 -->
+    <select id="countByStatus" resultType="java.util.Map">
+        SELECT status, COUNT(*) AS count FROM reservation GROUP BY status
+    </select>
+</mapper>

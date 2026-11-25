@@ -1,0 +1,293 @@
+/* ============================================
+   校园安停 - 车位预约管理系统 全局样式
+   配色方案：深蓝商务风格
+   主色: #1a3c6e  辅色: #2c7be5  点缀: #00b894
+   ============================================ */
+
+/* ---- 全局重置样式 ---- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #app {
+  width: 100%;
+  height: 100%;
+  font-family: 'Microsoft YaHei', 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 14px;
+  color: #333;
+  background-color: #f0f2f5; /* 页面底色 */
+}
+
+a {
+  text-decoration: none;
+  color: #2c7be5;
+}
+
+a:hover {
+  color: #1a3c6e;
+}
+
+/* ---- CSS 变量（全局主题色） ---- */
+:root {
+  --primary-color: #1a3c6e;       /* 主色 - 深海军蓝 */
+  --primary-light: #2c7be5;       /* 主色浅 - 亮蓝 */
+  --primary-dark: #0f2a52;        /* 主色深 */
+  --accent-color: #00b894;        /* 点缀色 - 青绿 */
+  --danger-color: #e74c3c;        /* 危险/警告色 - 红 */
+  --warning-color: #f39c12;       /* 提示色 - 金黄 */
+  --success-color: #00b894;       /* 成功色 - 青绿 */
+  --info-color: #2c7be5;          /* 信息色 - 亮蓝 */
+  --text-primary: #2c3e50;        /* 主文字色 */
+  --text-secondary: #606266;      /* 次文字色 */
+  --text-placeholder: #a0a4a8;    /* 占位文字色 */
+  --bg-white: #ffffff;            /* 白色背景 */
+  --bg-page: #f0f2f5;            /* 页面背景 */
+  --bg-sidebar: #1a2332;         /* 侧边栏背景 */
+  --border-color: #e4e7ed;       /* 边框颜色 */
+  --shadow-light: 0 2px 12px rgba(0, 0, 0, 0.06);  /* 浅阴影 */
+  --shadow-medium: 0 4px 20px rgba(0, 0, 0, 0.1);   /* 中阴影 */
+}
+
+/* ---- Element Plus 主题色覆盖 ---- */
+:root {
+  --el-color-primary: #1a3c6e;
+  --el-color-primary-light-3: #3d6599;
+  --el-color-primary-light-5: #6088b3;
+  --el-color-primary-light-7: #a3bdd6;
+  --el-color-primary-light-8: #c2d4e6;
+  --el-color-primary-light-9: #e0eaf3;
+  --el-color-primary-dark-2: #143058;
+  --el-color-success: #00b894;
+  --el-color-danger: #e74c3c;
+  --el-color-warning: #f39c12;
+  --el-color-info: #2c7be5;
+}
+
+/* ---- 滚动条样式美化 ---- */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c0c4cc;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #909399;
+}
+
+/* ---- 通用布局样式 ---- */
+
+/* 页面内容区卡片容器 */
+.page-container {
+  padding: 20px;
+  background: var(--bg-white);
+  border-radius: 8px;
+  box-shadow: var(--shadow-light);
+  min-height: calc(100vh - 140px);
+}
+
+/* 搜索栏区域 */
+.search-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 16px 20px;
+  background: var(--bg-white);
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+}
+
+/* 工具栏按钮区 */
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+/* 分页器容器 */
+.pagination-container {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-color);
+}
+
+/* ---- 统计卡片样式 ---- */
+.stat-card {
+  background: var(--bg-white);
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: var(--shadow-light);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-medium);
+}
+
+.stat-card .stat-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--primary-color);
+  margin-bottom: 8px;
+}
+
+.stat-card .stat-label {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+/* ---- 表格样式增强 ---- */
+.el-table {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.el-table th.el-table__cell {
+  background-color: #f5f7fa !important;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* ---- 对话框样式增强 ---- */
+.el-dialog {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.el-dialog__header {
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+  padding: 16px 20px;
+  margin-right: 0;
+}
+
+.el-dialog__title {
+  color: #fff !important;
+  font-weight: 600;
+}
+
+.el-dialog__headerbtn .el-dialog__close {
+  color: #fff;
+}
+
+.el-dialog__body {
+  padding: 24px 20px;
+}
+
+/* ---- 按钮样式增强 ---- */
+.el-button--primary {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+.el-button--primary:hover,
+.el-button--primary:focus {
+  background-color: var(--primary-light);
+  border-color: var(--primary-light);
+}
+
+.el-button--success {
+  background-color: var(--accent-color);
+  border-color: var(--accent-color);
+}
+
+/* ---- 标签样式增强 ---- */
+.el-tag {
+  border-radius: 4px;
+}
+
+/* ---- 面包屑样式 ---- */
+.breadcrumb-container {
+  margin-bottom: 16px;
+  padding: 12px 0;
+}
+
+/* ---- 登录/注册页面样式已移至各自组件的 scoped style 中 ---- */
+
+/* ---- 侧边栏菜单样式 ---- */
+.sidebar-menu {
+  border-right: none !important;
+}
+
+.sidebar-menu .el-menu-item.is-active {
+  background-color: rgba(44, 123, 229, 0.2) !important;
+  color: #2c7be5 !important;
+  border-right: 3px solid #2c7be5;
+}
+
+.sidebar-menu .el-menu-item:hover {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+.sidebar-menu .el-sub-menu__title:hover {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+/* ---- 图表容器 ---- */
+.chart-container {
+  background: var(--bg-white);
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: var(--shadow-light);
+}
+
+.chart-container .chart-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--primary-color);
+}
+
+/* ---- 过渡动画 ---- */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+.slide-fade-enter-active {
+  transition: all 0.3s ease-out;
+}
+
+.slide-fade-leave-active {
+  transition: all 0.2s ease-in;
+}
+
+.slide-fade-enter-from {
+  transform: translateX(20px);
+  opacity: 0;
+}
+
+.slide-fade-leave-to {
+  transform: translateX(-20px);
+  opacity: 0;
+}
+
+/* ---- 响应式适配 ---- */
+@media screen and (max-width: 768px) {
+  .search-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

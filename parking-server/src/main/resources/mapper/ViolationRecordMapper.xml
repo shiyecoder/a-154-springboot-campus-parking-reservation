@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.parking.mapper.ViolationRecordMapper">
+
+    <!-- 违规记录结果映射 -->
+    <resultMap id="BaseResultMap" type="com.parking.entity.ViolationRecord">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="plate_number" property="plateNumber"/>
+        <result column="violation_type" property="violationType"/>
+        <result column="description" property="description"/>
+        <result column="location" property="location"/>
+        <result column="image" property="image"/>
+        <result column="fine_amount" property="fineAmount"/>
+        <result column="status" property="status"/>
+        <result column="handle_result" property="handleResult"/>
+        <result column="handle_time" property="handleTime"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="username" property="username"/>
+        <result column="real_name" property="realName"/>
+    </resultMap>
+
+    <!-- 分页查询违规记录列表 -->
+    <select id="findList" resultMap="BaseResultMap">
+        SELECT v.*, u.username, u.real_name
+        FROM violation_record v
+        LEFT JOIN sys_user u ON v.user_id = u.id
+        <where>
+            <if test="userId != null">
+                AND v.user_id = #{userId}
+            </if>
+            <if test="plateNumber != null and plateNumber != ''">
+                AND v.plate_number LIKE CONCAT('%', #{plateNumber}, '%')
+            </if>
+            <if test="status != null">
+                AND v.status = #{status}
+            </if>
+        </where>
+        ORDER BY v.create_time DESC
+    </select>
+
+    <!-- 根据ID查询违规记录 -->
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT v.*, u.username, u.real_name
+        FROM violation_record v
+        LEFT JOIN sys_user u ON v.user_id = u.id
+        WHERE v.id = #{id}
+    </select>
+
+    <!-- 新增违规记录 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO violation_record (user_id, plate_number, violation_type, description, location, image, fine_amount, status, create_time, update_time)
+        VALUES (#{userId}, #{plateNumber}, #{violationType}, #{description}, #{location}, #{image}, #{fineAmount}, #{status}, NOW(), NOW())
+    </insert>
+
+    <!-- 更新违规记录 -->
+    <update id="update">
+        UPDATE violation_record
+        <set>
+            <if test="status != null">status = #{status},</if>
+            <if test="handleResult != null">handle_result = #{handleResult},</if>
+            <if test="handleTime != null">handle_time = #{handleTime},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 按违规类型统计数量 -->
+    <select id="countByViolationType" resultType="java.util.Map">
+        SELECT violation_type AS type, COUNT(*) AS count FROM violation_record GROUP BY violation_type
+    </select>
+</mapper>

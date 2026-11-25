@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.parking.mapper.ParkingLotMapper">
+
+    <!-- 停车场结果映射 -->
+    <resultMap id="BaseResultMap" type="com.parking.entity.ParkingLot">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="location" property="location"/>
+        <result column="total_spaces" property="totalSpaces"/>
+        <result column="image" property="image"/>
+        <result column="description" property="description"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 分页查询停车场列表 -->
+    <select id="findList" resultMap="BaseResultMap">
+        SELECT * FROM parking_lot
+        <where>
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 查询所有启用的停车场 -->
+    <select id="findAllEnabled" resultMap="BaseResultMap">
+        SELECT * FROM parking_lot WHERE status = 1 ORDER BY name ASC
+    </select>
+
+    <!-- 根据ID查询停车场 -->
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT * FROM parking_lot WHERE id = #{id}
+    </select>
+
+    <!-- 新增停车场 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO parking_lot (name, location, total_spaces, image, description, status, create_time, update_time)
+        VALUES (#{name}, #{location}, #{totalSpaces}, #{image}, #{description}, #{status}, NOW(), NOW())
+    </insert>
+
+    <!-- 更新停车场 -->
+    <update id="update">
+        UPDATE parking_lot
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="location != null">location = #{location},</if>
+            <if test="totalSpaces != null">total_spaces = #{totalSpaces},</if>
+            <if test="image != null">image = #{image},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="status != null">status = #{status},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除停车场 -->
+    <delete id="deleteById">
+        DELETE FROM parking_lot WHERE id = #{id}
+    </delete>
+
+    <!-- 更新停车场状态 -->
+    <update id="updateStatus">
+        UPDATE parking_lot SET status = #{status}, update_time = NOW() WHERE id = #{id}
+    </update>
+
+    <!-- 查询各停车场使用率 -->
+    <select id="getLotUsageRates" resultType="java.util.Map">
+        SELECT
+            pl.name AS lotName,
+            pl.total_spaces AS totalSpaces,
+            IFNULL(COUNT(ps.id), 0) AS usedSpaces
+        FROM parking_lot pl
+        LEFT JOIN parking_space ps ON pl.id = ps.lot_id AND ps.status IN (1, 2)
+        WHERE pl.status = 1
+        GROUP BY pl.id, pl.name, pl.total_spaces
+    </select>
+
+    <!-- 查询停车场总车位数 -->
+    <select id="countTotalSpaces" resultType="int">
+        SELECT IFNULL(SUM(total_spaces), 0) FROM parking_lot WHERE status = 1
+    </select>
+</mapper>

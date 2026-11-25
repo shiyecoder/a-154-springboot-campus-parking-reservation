@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.parking.mapper.ChargeRuleMapper">
+
+    <!-- 收费规则结果映射 -->
+    <resultMap id="BaseResultMap" type="com.parking.entity.ChargeRule">
+        <id column="id" property="id"/>
+        <result column="rule_name" property="ruleName"/>
+        <result column="lot_id" property="lotId"/>
+        <result column="lot_name" property="lotName"/>
+        <result column="space_type" property="spaceType"/>
+        <result column="price_per_hour" property="pricePerHour"/>
+        <result column="max_price_per_day" property="maxPricePerDay"/>
+        <result column="free_minutes" property="freeMinutes"/>
+        <result column="description" property="description"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 分页查询收费规则列表（关联停车场名称） -->
+    <select id="findList" resultMap="BaseResultMap">
+        SELECT cr.*, pl.name AS lot_name
+        FROM charge_rule cr
+        LEFT JOIN parking_lot pl ON cr.lot_id = pl.id
+        <where>
+            <if test="ruleName != null and ruleName != ''">
+                AND cr.rule_name LIKE CONCAT('%', #{ruleName}, '%')
+            </if>
+        </where>
+        ORDER BY cr.lot_id ASC, cr.space_type ASC, cr.create_time DESC
+    </select>
+
+    <!-- 根据ID查询收费规则 -->
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT cr.*, pl.name AS lot_name
+        FROM charge_rule cr
+        LEFT JOIN parking_lot pl ON cr.lot_id = pl.id
+        WHERE cr.id = #{id}
+    </select>
+
+    <!-- 根据停车场ID和车位类型查询启用的收费规则，优先匹配停车场专属规则 -->
+    <select id="findByLotAndSpaceType" resultMap="BaseResultMap">
+        SELECT cr.*, pl.name AS lot_name
+        FROM charge_rule cr
+        LEFT JOIN parking_lot pl ON cr.lot_id = pl.id
+        WHERE cr.space_type = #{spaceType} AND cr.status = 1
+          AND (cr.lot_id = #{lotId} OR cr.lot_id IS NULL)
+        ORDER BY cr.lot_id DESC
+        LIMIT 1
+    </select>
+
+    <!-- 根据车位类型查询启用的收费规则（兼容旧逻辑，优先匹配通用规则） -->
+    <select id="findBySpaceType" resultMap="BaseResultMap">
+        SELECT * FROM charge_rule WHERE space_type = #{spaceType} AND status = 1 LIMIT 1
+    </select>
+
+    <!-- 新增收费规则 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO charge_rule (rule_name, lot_id, space_type, price_per_hour, max_price_per_day, free_minutes, description, status, create_time, update_time)
+        VALUES (#{ruleName}, #{lotId}, #{spaceType}, #{pricePerHour}, #{maxPricePerDay}, #{freeMinutes}, #{description}, #{status}, NOW(), NOW())
+    </insert>
+
+    <!-- 更新收费规则 -->
+    <update id="update">
+        UPDATE charge_rule
+        <set>
+            <if test="ruleName != null">rule_name = #{ruleName},</if>
+            <if test="lotId != null">lot_id = #{lotId},</if>
+            <if test="spaceType != null">space_type = #{spaceType},</if>
+            <if test="pricePerHour != null">price_per_hour = #{pricePerHour},</if>
+            <if test="maxPricePerDay != null">max_price_per_day = #{maxPricePerDay},</if>
+            <if test="freeMinutes != null">free_minutes = #{freeMinutes},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="status != null">status = #{status},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除收费规则 -->
+    <delete id="deleteById">
+        DELETE FROM charge_rule WHERE id = #{id}
+    </delete>
+</mapper>

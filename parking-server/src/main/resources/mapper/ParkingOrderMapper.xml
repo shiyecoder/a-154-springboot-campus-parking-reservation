@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.parking.mapper.ParkingOrderMapper">
+
+    <!-- 订单结果映射 -->
+    <resultMap id="BaseResultMap" type="com.parking.entity.ParkingOrder">
+        <id column="id" property="id"/>
+        <result column="order_code" property="orderCode"/>
+        <result column="reservation_id" property="reservationId"/>
+        <result column="user_id" property="userId"/>
+        <result column="lot_id" property="lotId"/>
+        <result column="space_id" property="spaceId"/>
+        <result column="plate_number" property="plateNumber"/>
+        <result column="check_in_time" property="checkInTime"/>
+        <result column="check_out_time" property="checkOutTime"/>
+        <result column="duration" property="duration"/>
+        <result column="amount" property="amount"/>
+        <result column="pay_method" property="payMethod"/>
+        <result column="status" property="status"/>
+        <result column="pay_time" property="payTime"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="username" property="username"/>
+        <result column="real_name" property="realName"/>
+        <result column="space_code" property="spaceCode"/>
+        <result column="lot_name" property="lotName"/>
+    </resultMap>
+
+    <!-- 分页查询订单列表 -->
+    <select id="findList" resultMap="BaseResultMap">
+        SELECT o.*, u.username, u.real_name, ps.space_code, pl.name AS lot_name
+        FROM parking_order o
+        LEFT JOIN sys_user u ON o.user_id = u.id
+        LEFT JOIN parking_space ps ON o.space_id = ps.id
+        LEFT JOIN parking_lot pl ON o.lot_id = pl.id
+        <where>
+            <if test="userId != null">
+                AND o.user_id = #{userId}
+            </if>
+            <if test="orderCode != null and orderCode != ''">
+                AND o.order_code LIKE CONCAT('%', #{orderCode}, '%')
+            </if>
+            <if test="status != null">
+                AND o.status = #{status}
+            </if>
+        </where>
+        ORDER BY o.create_time DESC
+    </select>
+
+    <!-- 根据ID查询订单详情 -->
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT o.*, u.username, u.real_name, ps.space_code, pl.name AS lot_name
+        FROM parking_order o
+        LEFT JOIN sys_user u ON o.user_id = u.id
+        LEFT JOIN parking_space ps ON o.space_id = ps.id
+        LEFT JOIN parking_lot pl ON o.lot_id = pl.id
+        WHERE o.id = #{id}
+    </select>
+
+    <!-- 新增订单 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO parking_order (order_code, reservation_id, user_id, lot_id, space_id, plate_number, check_in_time, check_out_time, duration, amount, pay_method, status, create_time, update_time)
+        VALUES (#{orderCode}, #{reservationId}, #{userId}, #{lotId}, #{spaceId}, #{plateNumber}, #{checkInTime}, #{checkOutTime}, #{duration}, #{amount}, #{payMethod}, #{status}, NOW(), NOW())
+    </insert>
+
+    <!-- 更新订单 -->
+    <update id="update">
+        UPDATE parking_order
+        <set>
+            <if test="status != null">status = #{status},</if>
+            <if test="payMethod != null">pay_method = #{payMethod},</if>
+            <if test="payTime != null">pay_time = #{payTime},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 查询今日收入 -->
+    <select id="sumTodayIncome" resultType="java.util.Map">
+        SELECT IFNULL(SUM(amount), 0) AS todayIncome
+        FROM parking_order
+        WHERE status = 1 AND DATE(pay_time) = CURDATE()
+    </select>
+
+    <!-- 查询最近7天每日收入 -->
+    <select id="sumWeeklyIncome" resultType="java.util.Map">
+        SELECT DATE(pay_time) AS date, IFNULL(SUM(amount), 0) AS amount
+        FROM parking_order
+        WHERE status = 1 AND pay_time >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
+        GROUP BY DATE(pay_time)
+        ORDER BY date ASC
+    </select>
+</mapper>

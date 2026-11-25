@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.parking.mapper.NoticeMapper">
+
+    <!-- 公告结果映射 -->
+    <resultMap id="BaseResultMap" type="com.parking.entity.Notice">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="notice_type" property="noticeType"/>
+        <result column="publisher_id" property="publisherId"/>
+        <result column="status" property="status"/>
+        <result column="publish_time" property="publishTime"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="publisher_name" property="publisherName"/>
+    </resultMap>
+
+    <!-- 分页查询公告列表 -->
+    <select id="findList" resultMap="BaseResultMap">
+        SELECT n.*, u.username AS publisher_name
+        FROM notice n
+        LEFT JOIN sys_user u ON n.publisher_id = u.id
+        <where>
+            <if test="title != null and title != ''">
+                AND n.title LIKE CONCAT('%', #{title}, '%')
+            </if>
+            <if test="status != null">
+                AND n.status = #{status}
+            </if>
+        </where>
+        ORDER BY n.create_time DESC
+    </select>
+
+    <!-- 查询已发布的公告列表 -->
+    <select id="findPublished" resultMap="BaseResultMap">
+        SELECT n.*, u.username AS publisher_name
+        FROM notice n
+        LEFT JOIN sys_user u ON n.publisher_id = u.id
+        WHERE n.status = 1
+        ORDER BY n.publish_time DESC
+    </select>
+
+    <!-- 根据ID查询公告 -->
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT n.*, u.username AS publisher_name
+        FROM notice n
+        LEFT JOIN sys_user u ON n.publisher_id = u.id
+        WHERE n.id = #{id}
+    </select>
+
+    <!-- 新增公告 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO notice (title, content, notice_type, publisher_id, status, create_time, update_time)
+        VALUES (#{title}, #{content}, #{noticeType}, #{publisherId}, #{status}, NOW(), NOW())
+    </insert>
+
+    <!-- 更新公告 -->
+    <update id="update">
+        UPDATE notice
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="noticeType != null">notice_type = #{noticeType},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="publishTime != null">publish_time = #{publishTime},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除公告 -->
+    <delete id="deleteById">
+        DELETE FROM notice WHERE id = #{id}
+    </delete>
+
+    <!-- 更新公告状态 -->
+    <update id="updateStatus">
+        UPDATE notice SET status = #{status}, update_time = NOW() WHERE id = #{id}
+    </update>
+</mapper>
